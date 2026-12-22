@@ -34,7 +34,7 @@ const abilities: [Ability, string][] = [
 
 interface Work {
   href: string
-  cover: 'dashboard' | 'binge' | 'heysong' | 'book'
+  cover: 'dashboard' | 'binge' | 'pk' | 'heysong' | 'book'
   meta: string
   title: string
   desc: string
@@ -70,6 +70,15 @@ const works: Work[] = [
     desc: '把排行資料做成社群內容，Threads／IG 帳號的定位、內容形式與發文流程都由我設計。每篇貼文發出前先寫好假說、比較對象與判定標準，像素材 A/B 測試一樣比較不同題型，並依台灣 Threads 的互動資料安排發文時段。',
     skills: ['測試與優化', '成效指標與追蹤', '媒體與內容企劃'],
     points: ['每篇貼文都是事先設計好的測試', '依階段選成效指標：瀏覽、追蹤、投票率', '每週檢討，依結果調整下一週內容'],
+  },
+  {
+    href: '#/pk',
+    cover: 'pk',
+    meta: '互動活動企劃 — 用遊戲收集觀眾偏好',
+    title: '2026 年度電影 PK 賽',
+    desc: '排行榜看得到大家在看什麼，看不出大家喜歡什麼。我把年度片單做成「兩部選一部」的手機淘汰賽，免登入、不留個人資料，讓觀眾直接說出偏好；上線後累積一千多局。',
+    skills: ['媒體與內容企劃', '成效指標與追蹤'],
+    points: ['依數據排序片單，再手動換片，確保每場對決都值得選', '顯示群體結果並設計分享圖卡，給玩家分享的理由', '回顧：分享不如預期，問題在主題不夠有趣'],
   },
   {
     href: '#/taiwan-book',
@@ -597,6 +606,12 @@ function WorkCover({ cover, title }: { cover: Work['cover']; title: string }) {
   if (cover === 'dashboard') return <DashboardCover />
   if (cover === 'binge') return <BingeCover />
   if (cover === 'heysong') return <HeysongCover />
+  if (cover === 'pk') return (
+    <div className="bingeCover">
+      <img src={`${imageBase}pk/battle.jpg`} alt="PK 賽對戰畫面" />
+      <img src={`${imageBase}pk/arena-result.jpg`} alt="PK 賽擂台結果畫面" />
+    </div>
+  )
   return <img src={taiwanBook.cover} alt={`${title} 封面`} />
 }
 
@@ -1245,9 +1260,9 @@ function BingeLabCase() {
       </section>
 
       <div className="container">
-        <a className="nextWork" href="#/heysong">
-          <span className="eyebrow">下一個作品 — NEXT</span>
-          <h2>黑松沙士：開一罐，開啟主場</h2>
+        <a className="nextWork" href="#/pk">
+          <span className="eyebrow">延伸作品 — NEXT</span>
+          <h2>2026 年度電影 PK 賽</h2>
         </a>
       </div>
 
@@ -1418,6 +1433,157 @@ function HeysongCase() {
 }
 
 /* ============================================================
+   案例：2026 年度電影 PK 賽（骨架：TODO 段落待景富本人撰寫）
+   ============================================================ */
+
+const pkImg = (name: string) => `${imageBase}pk/${name}.jpg`
+const pkLive = 'https://binge-lab-studio.github.io/2026pk/'
+
+
+const pkStats: [string, string][] = [
+  ['17 場', '電影＋影集賽事'],
+  ['348 部', '片單作品'],
+  ['0 筆', '個人資料'],
+  ['1,000+ 局', '上線後完成局數'],
+]
+
+const pkFacts: [string, string][] = [
+  ['角色', '個人專案（影視追劇研究所）。企劃、片單、規則與上線決策由我負責；程式實作與檢查與 Claude、Codex 協作'],
+  ['期間', '2026 年 11 月下旬企劃，12 月 4 日上線，持續更新中'],
+  ['形式', '手機優先的網頁遊戲：淘汰賽、擂台、分級排行，結果可做成分享圖卡'],
+  ['工具', 'HTML／JavaScript・Cloudflare Workers＋D1（收票）・TMDB API（海報與作品資料）・Claude・Codex'],
+]
+
+const pkToc: [string, string][] = [
+  ['30 秒看懂', 'pk-tldr'],
+  ['關鍵決策', 'pk-decisions'],
+  ['成果展示', 'pk-pages'],
+  ['我的角色', 'pk-role'],
+  ['反思', 'pk-next'],
+]
+
+const pkDecisions: [string, string, string][] = [
+  ['01', '顯示大家的結果，設計分享圖卡', '這是我最看重的決定：玩家要能和別人比，結果才有分享的理由。玩家選完冠軍後，可以看到自己的冠軍在所有玩家裡佔多少，還有大家最常選的前三名（累積滿 30 局才顯示，避免樣本太少誤導）。結果再做成一套共用母版的分享圖卡，淘汰賽、擂台、分級、冠軍合輯都有，缺海報、長片名也有備援版面。'],
+  ['02', '對戰卡不顯示票數', '對戰時只看片名，不放評分或票數，避免外卡片一出場就看起來像弱勢，讓選擇只反映玩家自己的喜好。'],
+  ['03', '免登入，資料最小化', '後端只記「哪一場、哪個片單版本、冠軍是第幾號」的累計數，沒有逐筆紀錄，還原不出某個人投了什麼。'],
+  ['04', '手機優先，用量測做稽核', '在 iPhone 尺寸實跑完整流程，用程式量對比與點擊目標：兩項零個不合格。稽核也抓到最重要的「分享」按鈕落在螢幕外，修正後重新量測。'],
+  ['05', '依觀眾分眾出題的擂台', '擂台模式把片單分成國片、韓劇、動漫等觀眾池，先每池都出知名作，再往領先的池子挖深，最後給出「骨灰級韓劇派＋Netflix 重度用戶」這類人格。'],
+]
+
+const pkPages: [string, string][] = [
+  [pkImg('entry'), '入口：先選電影派或影集派'],
+  [pkImg('battle'), '對戰：兩部選一部，下方看賽程'],
+  [pkImg('arena-result'), '擂台結果：冠軍、本局紀錄、觀影人格'],
+  [pkImg('share'), '結果卡：可下載或直接分享'],
+  [pkImg('tier-share'), '分級排行分享卡'],
+  [pkImg('champions'), '冠軍合輯：每類只留一部'],
+]
+
+function PkCase() {
+  return (
+    <main>
+      <Nav />
+      <div className="container caseNav"><a href="#/">← 回作品集首頁</a></div>
+
+      <header className="container caseHero">
+        <span className="eyebrow">CASE STUDY · INTERACTIVE CAMPAIGN · AUDIENCE INSIGHT</span>
+        <h1>2026 年度電影 PK 賽</h1>
+        <p className="lead">排行榜告訴我們大家在看什麼，卻說不出大家喜歡什麼。PK 賽讓觀眾用「兩部選一部」一路選出自己的年度冠軍，結果做成分享圖卡；不需要登入，也不留下任何個人資料。</p>
+        <p style={{ marginTop: 16 }}><a href={pkLive} target="_blank" rel="noreferrer">玩玩看 →</a></p>
+        <div className="statRow">
+          {pkStats.map(([value, label]) => (
+            <div className="stat" key={label}><strong>{value}</strong><span>{label}</span></div>
+          ))}
+        </div>
+        <dl className="factList">
+          {pkFacts.map(([term, desc]) => (
+            <div key={term}><dt>{term}</dt><dd>{desc}</dd></div>
+          ))}
+        </dl>
+      </header>
+
+      <div className="toc" aria-label="頁面目錄">
+        <div className="container tocInner">
+          {pkToc.map(([label, id]) => (
+            <button key={id} type="button" onClick={() => scrollToId(id)}>{label}</button>
+          ))}
+        </div>
+      </div>
+
+      <section className="section" id="pk-tldr">
+        <div className="container">
+          <SecHead zh="30 秒看懂" en="IN 30 SECONDS" />
+          <div className="tldr">
+            <div><span className="label">問題</span><p>排行榜只看得到大家在看什麼。我想拿到第一手的觀眾資訊：不經過平台的數字，直接問觀眾自己喜歡哪一部。</p></div>
+            <div><span className="label">做法</span><p>把年度片單做成淘汰賽：玩家兩部選一部，一路選到冠軍；另有擂台與分級排行兩種玩法。結果可以做成圖卡分享到 Threads／IG，冠軍票匿名累計成群體統計。</p></div>
+            <div><span className="label">成果</span><p>上線後累積一千多局。</p></div>
+          </div>
+        </div>
+      </section>
+
+      <section className="section" id="pk-decisions" style={{ paddingTop: 0 }}>
+        <div className="container">
+          <SecHead zh="關鍵決策" en="DECISIONS" />
+          <div className="steps">
+            {pkDecisions.map(([no, title, text]) => (
+              <div className="step" key={title}>
+                <span className="stepNo">{no}</span>
+                <h3>{title}</h3>
+                <p>{text}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="section" id="pk-pages" style={{ paddingTop: 0 }}>
+        <div className="container">
+          <SecHead zh="成果展示" en="SCREENS" />
+          <h3 className="subHead">介面改版前後</h3>
+          <div className="phoneRow" style={{ marginBottom: 48 }}>
+            <figure><img src={pkImg('before-home')} alt="改版前首頁" loading="lazy" /><figcaption>改版前：首頁</figcaption></figure>
+            <figure><img src={pkImg('after-home')} alt="改版後首頁" loading="lazy" /><figcaption>改版後：統一面板與按鈕層級</figcaption></figure>
+          </div>
+          <h3 className="subHead">主要畫面</h3>
+          <div className="phoneRow">
+            {pkPages.map(([src, caption]) => (
+              <figure key={src}>
+                <img src={src} alt={caption} loading="lazy" />
+                <figcaption>{caption}</figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="section" id="pk-role" style={{ paddingTop: 0 }}>
+        <div className="container">
+          <SecHead zh="我的角色與 AI 分工" en="ROLE" />
+          <p className="lead muted" style={{ marginBottom: 24 }}>對決要有價值，前提是片單夠熱門。程式能依數據把作品大概排序，但排不出「這兩部放在一起值不值得選」，所以片單最後是我一部一部看過、手動換掉許多片才定下來的。</p>
+          <p>例如韓劇場上線後，我用台灣 Netflix 影集榜的上榜天數與名次，找出場內最弱的兩部，換成剛上線的新劇；《哥吉拉-0.0》算不算恐怖片，也是我決定的。寫程式、跑測試、做截圖檢查交給 Claude 和 Codex，上線與任何對外動作都要我同意才執行。</p>
+        </div>
+      </section>
+
+      <section className="section" id="pk-next" style={{ paddingTop: 0 }}>
+        <div className="container">
+          <SecHead zh="反思與下一步" en="REFLECTION" />
+          <p>我花最多力氣的是群體結果和分享圖卡，但實際效果沒有很好：玩的人有，分享出去的不多。回頭看，問題不在圖卡做得好不好，而在主題：「選出年度冠軍」不夠有趣，玩家沒有非分享不可的理由。</p>
+        </div>
+      </section>
+
+      <div className="container">
+        <a className="nextWork" href="#/heysong">
+          <span className="eyebrow">下一個作品 — NEXT</span>
+          <h2>黑松沙士：開一罐，開啟主場</h2>
+        </a>
+      </div>
+
+      <ContactFooter />
+    </main>
+  )
+}
+
+/* ============================================================
    路由
    ============================================================ */
 
@@ -1437,6 +1603,7 @@ function App() {
   if (route === 'netflix-dashboard') return <NetflixCase />
   if (route === 'binge-lab') return <BingeLabCase />
   if (route === 'heysong') return <HeysongCase />
+  if (route === 'pk') return <PkCase />
   return <PortfolioHome />
 }
 
